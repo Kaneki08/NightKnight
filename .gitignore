@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Windows
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+
+# Node
+node_modules/
+dist/
+build/
+
+# VS Code settings
+.vscode/
+
+# Logs
+*.log
+
+# Local generated files
+formatted.js

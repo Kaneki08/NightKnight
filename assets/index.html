@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KN</title>
+
+    <link rel="stylesheet" href="./index-QTG_klQv.css" />
+    <script type="module" src="./index-SDGag6P2.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="bridge.js"></script>
+    
+<script>
+      setInterval(() => {
+        const savedImgUrl = localStorage.getItem("sentry_latest_snapshot");
+        if (!savedImgUrl) return;
+
+        // 1. Hunt down the exact text "Video Clip" anywhere on screen
+        const textXPath = document.evaluate("//text()[contains(., 'Video Clip')]", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        let videoTextNode = textXPath.singleNodeValue ? textXPath.singleNodeValue.parentElement : null;
+
+        if (videoTextNode && !document.getElementById("teleported-evidence")) {
+            // Grab the card container holding the text
+            let box = videoTextNode.parentElement;
+            box.style.position = "relative";
+            
+            // Make the gray camera icon and text invisible
+            Array.from(box.children).forEach(child => child.style.opacity = "0");
+
+            // Slap the full-color image directly over it
+            const img = document.createElement("img");
+            img.id = "teleported-evidence";
+            img.src = savedImgUrl;
+            img.style.cssText = "position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 9999; border-radius: 8px;";
+            
+            box.appendChild(img);
+            console.log("🎯 Target acquired! Image placed over Video Clip box.");
+        }
+
+        // 2. Hunt down the "Download" button text
+        const downloadXPath = document.evaluate("//*[contains(text(), 'Download')]", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        let downloadBtn = downloadXPath.singleNodeValue;
+
+        if (downloadBtn && !downloadBtn.dataset.wired) {
+            // Walk up the HTML tree to find the actual clickable button container
+            while (downloadBtn && downloadBtn.tagName !== "BUTTON" && downloadBtn.tagName !== "A" && downloadBtn.tagName !== "DIV") {
+                if (downloadBtn.parentElement === document.body) break;
+                downloadBtn = downloadBtn.parentElement;
+            }
+
+            downloadBtn.dataset.wired = "true";
+            downloadBtn.style.cursor = "pointer";
+            
+            // The 'true' flag at the end forces our download to trigger BEFORE React blocks it
+            downloadBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopImmediatePropagation(); 
+                
+                console.log("⬇️ Executing Download...");
+                const link = document.createElement('a');
+                link.href = savedImgUrl;
+                link.download = "Sentry_Evidence.jpg";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }, true);
+        }
+      }, 250);
+    </script>
+  </body>
+</html>
