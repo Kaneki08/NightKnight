@@ -2,6 +2,11 @@
 
 A comprehensive IoT security and monitoring system combining Arduino hardware, AI-powered vision classification, and a web-based interface for real-time alerts and monitoring.
 
+## 🔗 Links
+
+- Devpost: https://devpost.com/software/nightknight
+- YouTube Demo: https://youtu.be/GBo-jC-Bh00?si=fSEBdi13TjYtXQKx
+
 ## Overview
 
 NightKnight is an intelligent surveillance system that combines:
@@ -13,29 +18,32 @@ NightKnight is an intelligent surveillance system that combines:
 ## Project Structure
 
 ```
-├── sketch/                          # Arduino UNO Firmware
+├── sketch/                          # Arduino UNO firmware
 │   ├── sketch.ino                  # Main Arduino sketch with motion detection
 │   └── sketch.yaml                 # Arduino configuration
 │
-├── python/                          # Backend AI & Web Server
+├── python/                         # Backend AI & web server
 │   ├── main.py                     # Main application with AI vision logic
 │   └── requirements.txt            # Python dependencies
 │
-├── assets/                          # Web Frontend
+├── assets/                         # Web frontend
 │   ├── index.html                  # Web UI markup
 │   ├── index-*.css                 # Compiled stylesheets
 │   ├── index-*.js                  # React app compiled code
 │   └── bridge.js                   # Communication bridge for hardware
 │
-├── app.yaml                         # Application configuration
-└── README.md                        # This file
+├── app.yaml                        # Application configuration
+└── README.md                       # This file
+```
 
 ## Components & Architecture
 
-### 1. Arduino UNO Q (sketch.ino)
+### 1) Arduino UNO Q (`sketch/sketch.ino`)
+
 **Hardware**: Arduino UNO with Modulino Movement kit (accelerometer/gyroscope)
 
 **Features**:
+
 - Real-time motion detection using 6-axis IMU
 - Tilt/rotation monitoring with calibration
 - RGB LED status indicators (dual LED rings)
@@ -46,15 +54,18 @@ NightKnight is an intelligent surveillance system that combines:
   - Tilt: ±25 degrees
 
 **Communication**:
+
 - Communicates with Python backend via Arduino Router Bridge
 - Sends motion/tilt events and sensor data
 - Receives commands and LED control signals
 
-### 2. Edge AI Model (python/main.py)
+### 2) Edge AI Model (`python/main.py`)
+
 **Framework**: Arduino App Bricks with Edge Impulse
 
 **Features**:
-- Real-time video classification using pre-trained Edge Impulse model
+
+- Real-time video classification using a pre-trained Edge Impulse model
 - State machine with 3 states:
   - `clear`: Normal monitoring state
   - `waiting`: Person detected in front (confidence > 75%)
@@ -64,26 +75,31 @@ NightKnight is an intelligent surveillance system that combines:
 - Confidence-based classification with configurable thresholds
 
 **Model Path**:
-- Uses `/home/arduino/.arduino-bricks/ei-models/gdaniels-project-1-linux-aarch64-v9.eim`
-- Classifications: "Waiting in front", "Blackout", "unknown"
+
+- `/home/arduino/.arduino-bricks/ei-models/gdaniels-project-1-linux-aarch64-v9.eim`
+- Classifications: `Waiting in front`, `Blackout`, `unknown`
 
 **Output**:
+
 - JSON state changes with timestamps (ISO 8601)
 - Real-time WebSocket updates to frontend
 - Event history tracking
 
-### 3. Web UI (assets/)
+### 3) Web UI (`assets/`)
+
 **Framework**: React + Vite (compiled static assets)
 
 **Features**:
+
 - Real-time monitoring dashboard
 - Live camera feed from video brick
-- System state display (clear/waiting/blackout)
+- System state display (`clear` / `waiting` / `blackout`)
 - Motion alerts and notifications
 - Control panel for arm/disarm
 - Event history visualization
 
-**Bridge.js**:
+**`bridge.js` responsibilities**:
+
 - Establishes WebSocket connection to Python backend
 - Handles bidirectional communication
 - Manages camera stream and state updates
@@ -94,7 +110,6 @@ NightKnight is an intelligent surveillance system that combines:
 ### Detection Flow
 
 ```
-
 1. Arduino UNO (Motion Sensors)
    ├─> Detects movement/tilt
    └─> Sends event to backend
@@ -110,13 +125,11 @@ NightKnight is an intelligent surveillance system that combines:
    ├─> Displays camera feed
    ├─> Shows alert notifications
    └─> Provides user control
-
 ```
 
 ### State Machine Logic
 
 ```
-
 idle/clear state
 ↓ (person detected + confidence > 75%)
 ↓
@@ -127,18 +140,17 @@ waiting state ─── (person leaves or timeout)
 blackout state ─── (lights restored)
 ↓ ↗
 └─ back to clear
-
-````
+```
 
 ## Configuration
 
-### app.yaml
+### `app.yaml`
 
 ```yaml
 name: KN
 description: NightKnight UI
 ports:
-- 7000
+  - 7000
 
 bricks:
   - arduino:web_ui: {}
@@ -147,12 +159,12 @@ bricks:
         EI_V_CLASSIFICATION_MODEL: /home/arduino/.arduino-bricks/ei-models/gdaniels-project-1-linux-aarch64-v9.eim
 
 icon: 😛
-````
+```
 
 **Bricks Used**:
 
-- **web_ui brick**: Hosts the web frontend on port 7000
-- **video_image_classification brick**: Runs Edge Impulse AI model for vision classification
+- **`web_ui`**: Hosts the web frontend on port 7000
+- **`video_image_classification`**: Runs Edge Impulse AI model for vision classification
 
 ## Requirements
 
@@ -165,19 +177,19 @@ icon: 😛
 
 ## Installation & Deployment
 
-1. **Arduino Setup**:
+1. **Arduino Setup**
    - Upload `sketch/sketch.ino` to Arduino UNO
    - Configure Modulino Movement connections
    - Calibrate accelerometer baseline
 
-2. **Python Backend**:
+2. **Python Backend**
 
    ```bash
    cd python/
    pip install -r requirements.txt
    ```
 
-3. **Run Application**:
+3. **Run Application**
    - Deploy to Arduino Cloud
    - Application auto-starts on device boot
    - Monitor via web dashboard at `http://device:7000`
@@ -192,9 +204,9 @@ icon: 😛
 ## Development Notes
 
 - **Uno Q** (Arduino UNO Q): Handles hardware acceleration and sensor processing
-- **Brick (Web UI)**: Provides web interface for real-time monitoring and control
+- **Web UI Brick**: Provides real-time monitoring and control
 - **Edge AI Model**: Runs on-device for privacy and low-latency inference
 
 ---
 
-_Last Updated: 2026-03-01_
+_Last Updated: 2026-03-02_
